@@ -213,6 +213,118 @@ MongoDB Service (ClusterIP)
    │ 3. Routes traffic to MongoDB pod
    ↓
 MongoDB Pod (mongodb-0)
+
+## Verification
+
+### 1. Check Pods
+
+```bash
+kubectl get pods
+```
+
+**Output:**
+
+```text
+NAME                                READY   STATUS    RESTARTS   AGE
+flask-deployment-76f95b5657-6lrdf   1/1     Running   0          9m22s
+flask-deployment-76f95b5657-q8twp   1/1     Running   0          16m
+mongodb-0                           1/1     Running   0          22m
+```
+
+---
+
+### 2. Check All Kubernetes Resources
+
+```bash
+kubectl get all
+```
+
+**Output:**
+
+```text
+NAME                                    READY   STATUS    RESTARTS   AGE
+pod/flask-deployment-76f95b5657-6lrdf   1/1     Running   0          11m
+pod/flask-deployment-76f95b5657-q8twp   1/1     Running   0          18m
+pod/mongodb-0                           1/1     Running   0          24m
+
+NAME                      TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+service/flask-service     NodePort    10.96.180.147   <none>        5000:30007/TCP   24m
+service/kubernetes        ClusterIP   10.96.0.1       <none>        443/TCP          36m
+service/mongodb-service   ClusterIP   10.96.45.211    <none>        27017/TCP        24m
+
+NAME                               READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/flask-deployment   2/2     2            2           24m
+
+NAME                                          DESIRED   CURRENT   READY   AGE
+replicaset.apps/flask-deployment-76f95b5657   2         2         2       19m
+
+NAME                       READY   AGE
+statefulset.apps/mongodb   1/1     24m
+```
+
+---
+
+### 3. Check Persistent Volume Claim (PVC)
+
+```bash
+kubectl get pvc
+```
+
+**Output:**
+
+```text
+NAME        STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS
+mongo-pvc   Bound    pvc-01e925ae-2057-4982-b204-74c7bbcfb584   1Gi        RWO            standard
+```
+
+---
+
+### 4. Check Persistent Volume (PV)
+
+```bash
+kubectl get pv
+```
+
+**Output:**
+
+```text
+NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS
+mongo-pv                                   1Gi        RWO            Retain           Available
+pvc-01e925ae-2057-4982-b204-74c7bbcfb584   1Gi        RWO            Delete           Bound
+```
+
+---
+
+### 5. Check Horizontal Pod Autoscaler (HPA)
+
+```bash
+kubectl get hpa
+```
+
+**Output:**
+
+```text
+NAME        REFERENCE                     TARGETS              MINPODS   MAXPODS   REPLICAS
+flask-hpa   Deployment/flask-deployment   cpu: <unknown>/70%   2         5         2
+```
+
+> **Note:** `cpu: <unknown>` indicates that the Metrics Server is not installed or not providing CPU metrics in the Minikube cluster.
+
+---
+
+### 6. Access the Flask Application
+
+```bash
+minikube service flask-service --url
+```
+
+**Output:**
+
+```text
+http://127.0.0.1:58527
+
+❗ Because you are using a Docker driver on Windows, the terminal needs to remain open while accessing the service.
+```
 ```
 
 ✅ No hardcoded IPs needed — DNS handles everything automatically.
